@@ -3,824 +3,850 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Festivals de Cinéma en France - CyberMap Néon Noir</title>
+    <title>Festivals de Cinema en France - CyberMap Neon Noir</title>
 
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        display: ['Space Grotesk', 'sans-serif'],
-                    },
-                    colors: {
-                        cyber: {
-                            bg: '#06060c',
-                            panel: 'rgba(13, 13, 24, 0.75)',
-                            border: 'rgba(0, 243, 255, 0.2)',
-                            cyan: '#00f3ff',
-                            magenta: '#ff007f',
-                            green: '#00ff88',
-                            yellow: '#ffcc00',
-                            purple: '#ab47bc'
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-
-    <!-- Leaflet & Leaflet.markercluster CSS/JS -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    
-    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
-    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
-
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
-        /* Modern Scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
+        :root {
+            --cyan: #00f3ff;
+            --pink: #ff007f;
+            --bg: #06060c;
+            --panel: rgba(10, 10, 20, 0.92);
         }
-        ::-webkit-scrollbar-track {
-            background: #080811;
+        * { box-sizing: border-box; }
+        html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+        body {
+            background: var(--bg);
+            color: #e2e8f0;
+            font-family: Inter, sans-serif;
         }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(0, 243, 255, 0.3);
-            border-radius: 3px;
+        #map { position: absolute; inset: 0; background: var(--bg); }
+        .leaflet-container { background: var(--bg); font-family: Inter, sans-serif; }
+        .leaflet-control-zoom {
+            border: 1px solid rgba(0, 243, 255, 0.25) !important;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45) !important;
         }
-        ::-webkit-scrollbar-thumb:hover {
-            background: rgba(0, 243, 255, 0.6);
+        .leaflet-control-zoom-in,
+        .leaflet-control-zoom-out {
+            background: rgba(10, 10, 20, 0.92) !important;
+            color: var(--cyan) !important;
+            border: 0 !important;
         }
-
-        /* Neon Glow Effects */
-        .neon-border-cyan {
-            box-shadow: 0 0 15px rgba(0, 243, 255, 0.25), inset 0 0 10px rgba(0, 243, 255, 0.1);
-            border: 1px solid rgba(0, 243, 255, 0.4);
-        }
-        .neon-border-magenta {
-            box-shadow: 0 0 15px rgba(255, 0, 127, 0.25), inset 0 0 10px rgba(255, 0, 127, 0.1);
-            border: 1px solid rgba(255, 0, 127, 0.4);
-        }
-        .neon-text-cyan {
-            text-shadow: 0 0 8px rgba(0, 243, 255, 0.6);
-        }
-        .neon-text-magenta {
-            text-shadow: 0 0 8px rgba(255, 0, 127, 0.6);
-        }
-        .glass-panel {
-            background: rgba(10, 10, 20, 0.78);
+        .leaflet-control-zoom-in:hover,
+        .leaflet-control-zoom-out:hover { background: var(--cyan) !important; color: var(--bg) !important; }
+        header {
+            position: relative;
+            z-index: 500;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            padding: 0 18px;
+            background: rgba(10, 10, 20, 0.88);
             backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-bottom: 1px solid rgba(0, 243, 255, 0.16);
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            flex: 0 0 auto;
+        }
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            border: 1px solid rgba(0, 243, 255, 0.35);
+            border-radius: 9px;
+            color: var(--cyan);
+            background: #090912;
+        }
+        .brand-title {
+            font-family: "Space Grotesk", sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            background: linear-gradient(90deg, #22d3ee, #f472b6, #fde047);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        .search-wrap {
+            position: relative;
+            width: min(560px, 42vw);
+            margin: 0 auto;
+        }
+        #search-input {
+            width: 100%;
+            height: 40px;
+            padding: 0 42px 0 38px;
+            border: 1px solid rgba(148, 163, 184, 0.38);
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.88);
+            color: white;
+            outline: none;
+        }
+        #search-input:focus {
+            border-color: var(--cyan);
+            box-shadow: 0 0 0 2px rgba(0, 243, 255, 0.1);
+        }
+        .search-icon { position: absolute; left: 14px; top: 12px; color: #94a3b8; }
+        #clear-search {
+            position: absolute;
+            right: 9px;
+            top: 8px;
+            width: 24px;
+            height: 24px;
+            border: 0;
+            border-radius: 50%;
+            background: transparent;
+            color: #94a3b8;
+            cursor: pointer;
+        }
+        .hidden { display: none !important; }
+        .stat {
+            flex: 0 0 auto;
+            padding: 7px 11px;
+            border: 1px solid rgba(0, 243, 255, 0.28);
+            border-radius: 999px;
+            background: rgba(8, 47, 73, 0.55);
+            font-family: "Space Grotesk", sans-serif;
+            font-size: 12px;
+        }
+        #stat-count { color: var(--cyan); font-weight: 700; }
+
+        #toolbar {
+            position: absolute;
+            z-index: 450;
+            top: 82px;
+            left: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .tool-btn {
+            position: relative;
+            width: 44px;
+            height: 44px;
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            border-radius: 10px;
+            background: var(--panel);
+            color: #cbd5e1;
+            cursor: pointer;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+        }
+        .tool-btn:hover, .tool-btn.active {
+            border-color: rgba(0, 243, 255, 0.55);
+            color: var(--cyan);
+        }
+        .filter-dot {
+            position: absolute;
+            width: 9px;
+            height: 9px;
+            top: 5px;
+            right: 5px;
+            border-radius: 50%;
+            background: var(--pink);
+            box-shadow: 0 0 9px var(--pink);
         }
 
-        /* Custom Cluster Styles */
-        .cyber-cluster {
-            background: rgba(6, 6, 12, 0.85);
-            border: 2px solid #00f3ff;
-            box-shadow: 0 0 15px rgba(0, 243, 255, 0.6), inset 0 0 8px rgba(0, 243, 255, 0.4);
-            color: #ffffff;
-            font-family: 'Space Grotesk', sans-serif;
+        #drawer {
+            position: absolute;
+            z-index: 440;
+            top: 82px;
+            left: 68px;
+            width: 320px;
+            max-height: calc(100% - 104px);
+            display: none;
+            flex-direction: column;
+            border: 1px solid rgba(0, 243, 255, 0.18);
+            border-radius: 12px;
+            background: var(--panel);
+            backdrop-filter: blur(16px);
+            box-shadow: 0 18px 50px rgba(0, 0, 0, 0.42);
+            overflow: hidden;
+        }
+        #drawer.open { display: flex; }
+        .drawer-head {
+            height: 46px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 12px 0 14px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+            font-family: "Space Grotesk", sans-serif;
+            font-size: 12px;
             font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            color: #67e8f9;
+        }
+        .close-btn {
+            width: 28px;
+            height: 28px;
+            border: 1px solid rgba(148, 163, 184, 0.24);
             border-radius: 50%;
+            background: #0f172a;
+            color: #94a3b8;
+            cursor: pointer;
+        }
+        .drawer-body { padding: 12px; overflow-y: auto; }
+        .drawer-pane { display: none; }
+        .drawer-pane.open { display: block; }
+        #festival-list {
+            max-height: calc(100vh - 204px);
+            overflow-y: auto;
+        }
+        .field-label { display: block; margin-bottom: 6px; font-size: 11px; color: #67e8f9; text-transform: uppercase; }
+        #genre-select {
+            width: 100%;
+            height: 38px;
+            padding: 0 10px;
+            border: 1px solid rgba(148, 163, 184, 0.32);
+            border-radius: 8px;
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+        .seg {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 4px;
+            margin-top: 10px;
+        }
+        .seg button {
+            height: 32px;
+            border: 1px solid rgba(148, 163, 184, 0.24);
+            border-radius: 7px;
+            background: #0f172a;
+            color: #cbd5e1;
+            font-size: 11px;
+            cursor: pointer;
+        }
+        .seg button.active {
+            border-color: var(--cyan);
+            background: rgba(8, 145, 178, 0.28);
+            color: #67e8f9;
+            font-weight: 700;
+        }
+        #reset-btn {
+            width: 100%;
+            height: 36px;
+            margin-top: 10px;
+            border: 1px solid rgba(255, 0, 127, 0.32);
+            border-radius: 8px;
+            background: rgba(136, 19, 55, 0.18);
+            color: #f9a8d4;
+            cursor: pointer;
+        }
+        .festival-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 48px;
+            padding: 7px 9px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.09);
+            cursor: pointer;
+        }
+        .festival-item:hover { background: rgba(30, 41, 59, 0.68); }
+        .festival-name { max-width: 250px; font-size: 12px; font-weight: 600; color: #f1f5f9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .festival-meta { max-width: 250px; font-size: 10px; color: #94a3b8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .festival-dot { width: 8px; height: 8px; flex: 0 0 auto; border-radius: 50%; }
+
+        .base-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .base-card {
+            position: relative;
+            height: 78px;
+            overflow: hidden;
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            border-radius: 9px;
+            background: #111827;
+            cursor: pointer;
+        }
+        .base-card.active { border-color: var(--cyan); box-shadow: 0 0 12px rgba(0, 243, 255, 0.22); }
+        .base-thumb { height: 52px; background-size: cover; background-position: center; }
+        .base-name { height: 26px; display: flex; align-items: center; justify-content: space-between; padding: 0 7px; font-size: 10px; color: #cbd5e1; }
+
+        #right-panel {
+            position: absolute;
+            z-index: 430;
+            top: 82px;
+            right: 16px;
+            width: 350px;
+            max-height: calc(100% - 104px);
+            display: none;
+            flex-direction: column;
+            padding: 14px;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 0, 127, 0.28);
+            border-radius: 12px;
+            background: var(--panel);
+            backdrop-filter: blur(16px);
+            box-shadow: 0 18px 50px rgba(0, 0, 0, 0.42);
+        }
+        #right-panel.open { display: flex; }
+        .detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; border-bottom: 1px solid rgba(148, 163, 184, 0.12); padding-bottom: 10px; }
+        #detail-title { margin: 0; font-family: "Space Grotesk", sans-serif; font-size: 18px; line-height: 1.2; }
+        #detail-commune { margin: 5px 0 0; color: #67e8f9; font-size: 12px; }
+        .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            min-height: 24px;
+            padding: 3px 8px;
+            border: 1px solid rgba(148, 163, 184, 0.24);
+            border-radius: 999px;
+            background: #0f172a;
+            color: #cbd5e1;
+            font-size: 10px;
+        }
+        .chip.on { border-color: var(--cyan); background: rgba(8, 145, 178, 0.24); color: #67e8f9; }
+        .genre-head { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+        .genre-head h3 { margin: 0; font-family: "Space Grotesk", sans-serif; font-size: 11px; color: #67e8f9; text-transform: uppercase; }
+        #linked-count { color: #f9a8d4; font-size: 11px; }
+        #detail-genres-container { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        #detail-genres-container button {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid rgba(148, 163, 184, 0.24);
+            border-radius: 999px;
+            padding: 5px 8px;
+            background: #0f172a;
+            color: #cbd5e1;
+            font-size: 10px;
+            cursor: pointer;
+        }
+        #detail-genres-container button.chip.on { border-color: var(--cyan); color: #67e8f9; background: rgba(8, 145, 178, 0.24); }
+        #description-container { margin-top: 8px; }
+        #detail-description { max-height: 110px; overflow-y: auto; padding: 8px; border: 1px solid rgba(148, 163, 184, 0.12); border-radius: 8px; background: rgba(2, 6, 23, 0.55); font-size: 11px; line-height: 1.5; }
+        #website-container a {
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: all 0.3s ease;
-        }
-        .cyber-cluster:hover {
-            transform: scale(1.15);
-            box-shadow: 0 0 25px rgba(255, 0, 127, 0.8), inset 0 0 12px rgba(255, 0, 127, 0.6);
-            border-color: #ff007f;
-        }
-        .cyber-cluster span {
-            text-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+            height: 36px;
+            margin-top: 10px;
+            border: 1px solid rgba(0, 243, 255, 0.32);
+            border-radius: 8px;
+            color: #67e8f9;
+            text-decoration: none;
+            font-size: 11px;
         }
 
-        /* Pulsing animation for markers */
-        @keyframes pulse-glow {
-            0% { box-shadow: 0 0 0 0 rgba(0, 243, 255, 0.7); }
-            70% { box-shadow: 0 0 0 12px rgba(0, 243, 255, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(0, 243, 255, 0); }
+        #zoom-indicator {
+            position: absolute;
+            z-index: 420;
+            bottom: 16px;
+            left: 16px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            height: 30px;
+            padding: 0 10px;
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            border-radius: 999px;
+            background: var(--panel);
+            color: #94a3b8;
+            font-size: 10px;
         }
-        .festival-marker-active {
-            animation: pulse-glow 1.8s infinite;
-        }
+        #zoom-level-text { color: #67e8f9; font-weight: 600; }
 
-        /* Leaflet Controls Styling Override */
-        .leaflet-control-zoom {
-            border: none !important;
-            box-shadow: 0 0 15px rgba(0, 0, 0, 0.5) !important;
+        .cyber-cluster {
+            width: 100%;
+            height: 100%;
+            display: grid;
+            place-items: center;
+            border: 2px solid var(--cyan);
+            border-radius: 50%;
+            background: rgba(6, 6, 12, 0.86);
+            color: white;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.62);
+            font-family: "Space Grotesk", sans-serif;
+            font-weight: 700;
         }
-        .leaflet-control-zoom-in, .leaflet-control-zoom-out {
-            background-color: rgba(10, 10, 20, 0.85) !important;
-            color: #00f3ff !important;
-            border: 1px solid rgba(0, 243, 255, 0.3) !important;
-            backdrop-filter: blur(8px);
+        .fm {
+            width: 16px;
+            height: 16px;
+            border: 2px solid white;
+            border-radius: 50%;
+            background: var(--c);
+            box-shadow: 0 0 10px var(--c);
         }
-        .leaflet-control-zoom-in:hover, .leaflet-control-zoom-out:hover {
-            background-color: #00f3ff !important;
-            color: #06060c !important;
-        }
-        .leaflet-container {
-            background-color: #06060c !important;
-            font-family: 'Inter', sans-serif;
+        .leaflet-marker-icon { overflow: visible; }
+
+        @media (max-width: 700px) {
+            header { height: 58px; padding: 0 10px; gap: 8px; }
+            .brand-title { display: none; }
+            .brand-icon { width: 36px; height: 36px; }
+            .search-wrap { width: auto; flex: 1; }
+            #search-input { height: 38px; }
+            .stat { padding: 7px 8px; }
+            .stat span:last-child { display: none; }
+            #toolbar { top: 70px; left: 8px; }
+            #drawer {
+                top: auto;
+                bottom: 10px;
+                left: 8px;
+                right: 8px;
+                width: auto;
+                max-height: 55%;
+            }
+            #right-panel {
+                top: auto;
+                bottom: 10px;
+                left: 8px;
+                right: 8px;
+                width: auto;
+                max-height: 60%;
+            }
+            #zoom-indicator { display: none; }
         }
     </style>
 </head>
-<body class="bg-[#06060c] text-slate-100 font-sans overflow-hidden h-screen w-screen flex flex-col">
-
-    <!-- HEADER / NAVIGATION BAR -->
-    <header class="h-16 border-b border-cyan-950/60 glass-panel z-30 px-4 md:px-6 flex items-center justify-between shrink-0">
-        <div class="flex items-center space-x-3">
-            <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-cyan-500 to-pink-600 p-[1px] shadow-lg shadow-cyan-500/20">
-                <div class="w-full h-full bg-[#06060c] rounded-[7px] flex items-center justify-center">
-                    <i class="fa-solid fa-film text-cyan-400 text-lg"></i>
-                </div>
-            </div>
-            <div>
-                <h1 class="font-display font-bold text-lg md:text-xl tracking-wide bg-gradient-to-r from-cyan-400 via-pink-400 to-yellow-300 bg-clip-text text-transparent">
-                    CYBER CINÉMA <span class="text-xs px-2 py-0.5 rounded border border-cyan-500/30 text-cyan-300 font-normal">FRANCE</span>
-                </h1>
-                <p class="text-[11px] text-slate-400 hidden sm:block">Carte interactive des festivals de cinéma & réseau de genres</p>
-            </div>
+<body>
+    <header>
+        <div class="brand">
+            <div class="brand-icon"><i class="fa-solid fa-film"></i></div>
+            <div class="brand-title">CYBER CINEMA <span style="font-size:10px;border:1px solid rgba(0,243,255,.3);border-radius:4px;padding:2px 5px;margin-left:4px;">FRANCE</span></div>
         </div>
-
-        <!-- Dynamic Zoom Level & Stats -->
-        <div class="flex items-center space-x-3">
-            <div id="zoom-indicator" class="hidden md:flex items-center space-x-2 px-3 py-1.5 rounded-full bg-slate-900/80 border border-slate-800 text-xs font-display">
-                <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
-                <span class="text-slate-400">Échelle :</span>
-                <span id="zoom-level-text" class="text-cyan-300 font-medium">Vue Nationale</span>
-            </div>
-            
-            <div class="px-3 py-1.5 rounded-full bg-cyan-950/40 border border-cyan-500/30 text-xs font-display flex items-center space-x-2">
-                <i class="fa-solid fa-clapperboard text-pink-400"></i>
-                <span id="stat-count" class="text-cyan-400 font-bold">0</span>
-                <span class="text-slate-400 hidden sm:inline">festivals</span>
-            </div>
+        <div class="search-wrap">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            <input id="search-input" type="text" placeholder="Rechercher festival, ville, region..." autocomplete="off">
+            <button id="clear-search" class="hidden" title="Effacer"><i class="fa-solid fa-xmark"></i></button>
         </div>
+        <div class="stat"><i class="fa-solid fa-clapperboard" style="color:#f472b6;margin-right:5px;"></i><span id="stat-count">0</span> <span>festivals</span></div>
     </header>
 
-    <!-- MAIN CONTENT LAYOUT -->
-    <div class="relative flex-1 w-full h-full overflow-hidden flex">
-        
-        <!-- LEFT CONTROL PANEL (FILTERS & CONTROLS) -->
-        <aside id="left-panel" class="absolute top-4 left-4 z-20 w-[calc(100%-2rem)] sm:w-80 md:w-96 max-h-[calc(100%-2rem)] flex flex-col space-y-3 pointer-events-auto transition-all duration-300">
-            
-            <!-- Search & Filter Card -->
-            <div class="glass-panel rounded-xl p-4 space-y-3 border-cyan-500/20 shadow-xl">
-                <!-- Search Input -->
-                <div class="relative">
-                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-                    <input type="text" id="search-input" placeholder="Rechercher festival, ville, région..." 
-                        class="w-full pl-9 pr-8 py-2 bg-slate-900/90 border border-slate-700/80 rounded-lg text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition" />
-                    <button id="clear-search" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs">
-                        <i class="fa-solid fa-xmark"></i>
-                    </button>
-                </div>
-
-                <!-- Genre Selector -->
-                <div class="space-y-1">
-                    <label class="text-[11px] font-display font-medium text-cyan-300 uppercase tracking-wider flex justify-between">
-                        <span>Filtre global par Genre</span>
-                        <span id="genre-count" class="text-slate-400">Tous</span>
-                    </label>
-                    <div class="relative">
-                        <select id="genre-select" class="w-full px-3 py-2 bg-slate-900/90 border border-slate-700/80 rounded-lg text-sm text-slate-200 focus:outline-none focus:border-cyan-400 transition appearance-none cursor-pointer">
-                            <option value="">Tous les genres (complet)</option>
-                        </select>
-                        <i class="fa-solid fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
-                    </div>
-                </div>
-
-                <!-- Max Connection Limit Controls -->
-                <div class="space-y-1 pt-1 border-t border-slate-800">
-                    <div class="flex justify-between items-center text-xs">
-                        <span class="text-slate-300 font-display font-medium">Lignes de réseau max :</span>
-                        <span id="connection-limit-val" class="text-pink-400 font-bold font-mono">20 proches</span>
-                    </div>
-                    <div class="grid grid-cols-5 gap-1 pt-1">
-                        <button data-limit="5" class="limit-btn px-2 py-1 bg-slate-900 border border-slate-700 text-xs rounded text-slate-300 hover:border-cyan-400 transition">5</button>
-                        <button data-limit="10" class="limit-btn px-2 py-1 bg-slate-900 border border-slate-700 text-xs rounded text-slate-300 hover:border-cyan-400 transition">10</button>
-                        <button data-limit="20" class="limit-btn active px-2 py-1 bg-cyan-950 border border-cyan-400 text-xs rounded text-cyan-300 font-bold transition">20</button>
-                        <button data-limit="50" class="limit-btn px-2 py-1 bg-slate-900 border border-slate-700 text-xs rounded text-slate-300 hover:border-cyan-400 transition">50</button>
-                        <button data-limit="999" class="limit-btn px-2 py-1 bg-slate-900 border border-slate-700 text-xs rounded text-slate-300 hover:border-cyan-400 transition">Tout</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Quick Festival List (Scrollable) -->
-            <div class="glass-panel rounded-xl p-3 flex-1 overflow-hidden flex flex-col min-h-0 border-cyan-500/10 hidden sm:flex">
-                <div class="text-[11px] font-display font-medium text-slate-400 uppercase tracking-wider pb-2 border-b border-slate-800 flex justify-between items-center">
-                    <span>Résultats visibles</span>
-                    <span id="visible-list-count" class="text-xs text-cyan-400 font-mono">0</span>
-                </div>
-                <div id="festival-list" class="overflow-y-auto flex-1 divide-y divide-slate-800/60 pr-1 space-y-1 mt-1">
-                    <!-- Items injected dynamically -->
-                </div>
-            </div>
-        </aside>
-
-        <!-- MAP CANVAS CONTAINER -->
-        <div id="map" class="w-full h-full z-10"></div>
-
-        <!-- RIGHT SIDEBAR PANEL: FESTIVAL DETAILS & ACTIVE GENRE NETWORK -->
-        <aside id="right-panel" class="absolute top-4 right-4 z-20 w-[calc(100%-2rem)] sm:w-96 max-h-[calc(100%-2rem)] glass-panel rounded-xl p-5 border-pink-500/30 shadow-2xl transition-all duration-300 translate-x-[120%] pointer-events-auto flex flex-col overflow-y-auto">
-            
-            <!-- Panel Header -->
-            <div class="flex items-start justify-between border-b border-slate-800 pb-3">
-                <div class="flex items-center space-x-2">
-                    <span id="detail-color-dot" class="w-3 h-3 rounded-full bg-cyan-400 inline-block shadow-[0_0_8px_#00f3ff]"></span>
-                    <span class="text-xs font-display uppercase tracking-wider text-slate-400">Fiche Festival</span>
-                </div>
-                <button id="close-panel-btn" class="w-7 h-7 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition">
-                    <i class="fa-solid fa-xmark text-sm"></i>
-                </button>
-            </div>
-
-            <!-- Festival Info Section -->
-            <div class="mt-4 space-y-4">
-                <div>
-                    <h2 id="detail-title" class="font-display font-bold text-xl text-white leading-tight">Nom du Festival</h2>
-                    <p id="detail-commune" class="text-sm text-cyan-400 font-medium mt-1"><i class="fa-solid fa-location-dot mr-1"></i> Ville, Département</p>
-                </div>
-
-                <!-- Metadata Grid -->
-                <div class="grid grid-cols-2 gap-2 text-xs">
-                    <div class="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800/80">
-                        <span class="text-slate-400 block mb-0.5">Région</span>
-                        <span id="detail-region" class="text-slate-200 font-medium">---</span>
-                    </div>
-                    <div class="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800/80">
-                        <span class="text-slate-400 block mb-0.5">Période / Mois</span>
-                        <span id="detail-mois" class="text-pink-400 font-medium">---</span>
-                    </div>
-                </div>
-
-                <!-- Website Button -->
-                <div id="website-container" class="hidden">
-                    <a id="detail-website" href="#" target="_blank" rel="noopener noreferrer" 
-                        class="w-full py-2 px-4 rounded-lg bg-cyan-950/60 hover:bg-cyan-900/80 border border-cyan-500/40 text-cyan-300 text-xs font-display font-medium flex items-center justify-center space-x-2 transition shadow-lg shadow-cyan-950/50">
-                        <span>Visiter le site officiel</span>
-                        <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-                    </a>
-                </div>
-
-                <!-- Description if available -->
-                <div id="description-container" class="hidden space-y-1">
-                    <h4 class="text-xs font-display uppercase tracking-wider text-slate-400">À propos</h4>
-                    <p id="detail-description" class="text-xs text-slate-300 leading-relaxed max-h-24 overflow-y-auto p-2.5 bg-slate-950/50 rounded-lg border border-slate-800/60"></p>
-                </div>
-
-                <!-- Genres & Interactive Network Selector -->
-                <div class="space-y-2 pt-2 border-t border-slate-800">
-                    <div class="flex justify-between items-center">
-                        <h4 class="text-xs font-display uppercase tracking-wider text-cyan-300">Genres & Réseau interactif</h4>
-                        <span class="text-[10px] text-slate-400">(Cliquez pour isoler un genre)</span>
-                    </div>
-                    <div id="detail-genres-container" class="flex flex-wrap gap-1.5">
-                        <!-- Genre badges inserted dynamically -->
-                    </div>
-                </div>
-
-                <!-- Active Network Info Box -->
-                <div class="p-3 rounded-lg bg-slate-950/80 border border-cyan-500/20 text-xs space-y-1">
-                    <div class="flex justify-between text-slate-400">
-                        <span>Genre affiché sur la carte :</span>
-                        <span id="active-genre-name" class="text-pink-400 font-bold">---</span>
-                    </div>
-                    <div class="flex justify-between text-slate-400">
-                        <span>Festivals connectés :</span>
-                        <span id="active-genre-count" class="text-cyan-400 font-mono font-bold">0</span>
-                    </div>
-                </div>
-
-                <!-- Unlock Selection Button -->
-                <button id="unlock-btn" class="w-full py-2 border border-slate-700 hover:border-slate-500 rounded-lg text-xs text-slate-300 hover:text-white transition flex items-center justify-center space-x-2">
-                    <i class="fa-solid fa-lock-open text-xs"></i>
-                    <span>Déverrouiller la sélection</span>
-                </button>
-            </div>
-        </aside>
-
-        <!-- FLOATING TOOLTIP FOR HOVER -->
-        <div id="hover-tooltip" class="absolute pointer-events-none z-30 opacity-0 transition-opacity duration-150 glass-panel px-3 py-2 rounded-lg border-cyan-500/40 text-xs shadow-xl space-y-0.5">
-            <div id="tooltip-title" class="font-bold text-white font-display"></div>
-            <div id="tooltip-commune" class="text-cyan-300 text-[11px]"></div>
-            <div id="tooltip-genre" class="text-pink-400 text-[10px] italic"></div>
-        </div>
-
+    <div id="toolbar">
+        <button class="tool-btn" data-panel="filters" title="Filtres"><i class="fa-solid fa-sliders"></i><span id="filter-dot" class="filter-dot hidden"></span></button>
+        <button class="tool-btn" data-panel="list" title="Liste"><i class="fa-solid fa-list"></i></button>
+        <button class="tool-btn" data-panel="basemap" title="Fond de carte"><i class="fa-solid fa-layer-group"></i></button>
     </div>
 
-    <!-- SCRIPT DE LOGIQUE ET CARTE INTERACTIVE -->
+    <aside id="drawer">
+        <div class="drawer-head">
+            <span id="drawer-title">Filtres</span>
+            <button id="drawer-close" class="close-btn" title="Fermer"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="drawer-body">
+            <div id="pane-filters" class="drawer-pane">
+                <label class="field-label" for="genre-select">Genre</label>
+                <select id="genre-select"><option value="">Tous les genres</option></select>
+                <label class="field-label" style="margin-top:12px;">Lignes de reseau max</label>
+                <div class="seg" id="limit-seg">
+                    <button data-limit="5">5</button>
+                    <button data-limit="10">10</button>
+                    <button data-limit="20" class="active">20</button>
+                    <button data-limit="50">50</button>
+                    <button data-limit="999">Tout</button>
+                </div>
+                <button id="reset-btn"><i class="fa-solid fa-rotate-left" style="margin-right:6px;"></i>Reinitialiser</button>
+            </div>
+            <div id="pane-list" class="drawer-pane">
+                <div id="visible-list-count" style="margin-bottom:6px;font-size:10px;color:#94a3b8;">0 resultat</div>
+                <div id="festival-list"></div>
+            </div>
+            <div id="pane-basemap" class="drawer-pane">
+                <div id="base-grid" class="base-grid"></div>
+            </div>
+        </div>
+    </aside>
+
+    <main id="map"></main>
+
+    <aside id="right-panel">
+        <div class="detail-head">
+            <div>
+                <h2 id="detail-title"></h2>
+                <p id="detail-commune"></p>
+            </div>
+            <button id="close-panel-btn" class="close-btn" title="Fermer"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div id="detail-chips" class="chips"></div>
+        <div id="website-container" class="hidden"><a id="detail-website" target="_blank" rel="noopener noreferrer">Visiter le site officiel <i class="fa-solid fa-arrow-up-right-from-square" style="margin-left:6px;"></i></a></div>
+        <div id="description-container" class="hidden"><p id="detail-description"></p></div>
+        <div class="genre-head"><h3>Genres & reseau</h3><span id="linked-count">0 lies</span></div>
+        <div id="detail-genres-container"></div>
+    </aside>
+
+    <div id="zoom-indicator"><span style="width:6px;height:6px;border-radius:50%;background:#00f3ff;"></span><span>Echelle :</span><span id="zoom-level-text">Vue Nationale</span></div>
+
     <script>
-        // Data URL provided by user
         const DATASET_URL = 'https://raw.githubusercontent.com/Jean-Deluxe/s01e01_graphique_simple/refs/heads/main/festivals_cinema_684.json';
+        const NEON_PALETTE = ['#00f3ff','#ff007f','#00ff88','#ffcc00','#ab47bc','#ff5722','#00e5ff','#ff1744','#76ff03','#ffd600','#d500f9','#1de9b6','#ff9100','#3d5aff','#f44336'];
 
-        // State Management
-        let map;
-        let clusterGroup;
-        let rawFestivals = [];
-        let processedFestivals = [];
-        let genreColorMap = {};
-        let genreStats = {};
-        let selectedFestival = null;  // Locked festival on click
-        let hoveredFestival = null;   // Festival under mouse cursor
-        let activeNetworkGenre = null; // Currently visualised genre
-        let maxConnections = 20;       // Default limit for network lines
-        let canvasRenderer;
-        let networkPolylines = [];
-
-        // Neon color palette for genres and festivals
-        const NEON_PALETTE = [
-            '#00f3ff', '#ff007f', '#00ff88', '#ffcc00', '#ab47bc', 
-            '#ff5722', '#00e5ff', '#ff1744', '#76ff03', '#ffd600',
-            '#d500f9', '#1de9b6', '#ff9100', '#3d5aff', '#f44336'
-        ];
-
-        // Initialize Map & Application
-        window.onload = function() {
-            initMap();
-            loadFestivalData();
-            setupEventListeners();
+        const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services';
+        const BASEMAPS = {
+            dark: {
+            label:'Néon sombre', sub:'Esri Dark Gray', sw:'linear-gradient(135deg,#1c1c24,#3a3a4a)',
+                url:`${ESRI}/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}`,
+                labels:`${ESRI}/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}`,
+                o:{ maxNativeZoom:16, maxZoom:18, attribution:'Tiles &copy; Esri' }
+            },
+            light: {
+                label:'Clair épuré', sub:'Esri Light Gray', sw:'linear-gradient(135deg,#f1f1f1,#cfd6dc)',
+                url:`${ESRI}/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}`,
+                labels:`${ESRI}/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}`,
+                o:{ maxNativeZoom:16, maxZoom:18, attribution:'Tiles &copy; Esri' }
+            },
+            streets: {
+                label:'Rues colorées', sub:'Esri World Street', sw:'linear-gradient(135deg,#f3ecd9,#9fc5e8)',
+                url:`${ESRI}/World_Street_Map/MapServer/tile/{z}/{y}/{x}`,
+                o:{ maxZoom:19, attribution:'Tiles &copy; Esri' }
+            },
+            topo: {
+                label:'Relief', sub:'Esri World Topo', sw:'linear-gradient(135deg,#d8e6c3,#a9c4a0)',
+                url:`${ESRI}/World_Topo_Map/MapServer/tile/{z}/{y}/{x}`,
+                o:{ maxZoom:19, attribution:'Tiles &copy; Esri' }
+            },
+            sat: {
+                label:'Satellite', sub:'Esri World Imagery', sw:'linear-gradient(135deg,#1f3d2b,#3b6b8a)',
+                url:`${ESRI}/World_Imagery/MapServer/tile/{z}/{y}/{x}`,
+                o:{ maxNativeZoom:18, maxZoom:18, attribution:'Tiles &copy; Esri' }
+            }
         };
 
-        // 1. Map Setup
+        let map, clusters, baseLayer;
+        let labelLayer = null;
+        let all = [];
+        let genreColorMap = {};
+        let genreStats = {};
+        let selected = null;
+        let hovered = null;
+        let activeGenre = null;
+        let maxConnections = 20;
+        let canvasRenderer;
+        let networkLines = [];
+
+        function esc(value) {
+            return String(value ?? '').replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#039;' })[char]);
+        }
+
         function initMap() {
-            // Centered on France
-            map = L.map('map', {
-                center: [46.603354, 1.888334],
-                zoom: 6,
-                minZoom: 5,
-                maxZoom: 18,
-                zoomControl: false
-            });
+            map = L.map('map', { center:[46.603354,1.888334], zoom:6, minZoom:5, maxZoom:18, zoomControl:false });
+            L.control.zoom({ position:'bottomright' }).addTo(map);
+            canvasRenderer = L.canvas({ padding:0.5 });
+            let savedBase = 'dark';
+            try { savedBase = localStorage.getItem('basemap') || 'dark'; } catch (error) { console.warn('Le fond choisi ne peut pas être mémorisé.', error); }
+            setBase(savedBase);
 
-            // Add Custom Zoom Control to top right
-            L.control.zoom({ position: 'topright' }).addTo(map);
-
-            // Dark Matter CartoDB Basemap
-            L.tileLayer('https://basemaps.cartocdn.com/rastertiles/voyager/15/16046/12355.png?key=cb1_5fh6_1_839de1efac43675d7c70e555', {
-                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-                subdomains: 'abcd',
-                maxZoom: 19
-            }).addTo(map);
-
-            // Canvas renderer for performance with lines
-            canvasRenderer = L.canvas({ padding: 0.5 });
-
-            // Initialize MarkerCluster Group with customized Cyberpunk Neon styling
-            clusterGroup = L.markerClusterGroup({
-                chunkedLoading: true,
-                maxClusterRadius: 50,
-                spiderfyOnMaxZoom: true,
-                showCoverageOnHover: false,
-                zoomToBoundsOnClick: true,
-                iconCreateFunction: function(cluster) {
+            clusters = L.markerClusterGroup({
+                chunkedLoading:true,
+                maxClusterRadius:50,
+                spiderfyOnMaxZoom:true,
+                showCoverageOnHover:false,
+                zoomToBoundsOnClick:true,
+                iconCreateFunction(cluster) {
                     const count = cluster.getChildCount();
-                    let size = 34;
-                    if (count > 50) size = 48;
-                    else if (count > 20) size = 42;
-                    else if (count > 10) size = 38;
-
+                    const size = count > 50 ? 48 : count > 20 ? 42 : count > 10 ? 38 : 34;
                     return L.divIcon({
-                        html: `<div class="cyber-cluster" style="width:${size}px; height:${size}px;"><span>${count}</span></div>`,
-                        className: 'custom-cluster-icon',
-                        iconSize: L.point(size, size)
+                        html:`<div class="cyber-cluster"><span>${count}</span></div>`,
+                        className:'custom-cluster-icon',
+                        iconSize:L.point(size,size)
                     });
                 }
             });
-
-            map.addLayer(clusterGroup);
-
-            // Update scale level indicator on map zoom
+            map.addLayer(clusters);
             map.on('zoomend', updateZoomIndicator);
+            map.on('click', () => unlock());
         }
 
-        // 2. Fetch and Normalize Data
-        async function loadFestivalData() {
+        function setBase(key) {
+            if (!BASEMAPS[key]) key = 'dark';
+            if (baseLayer) map.removeLayer(baseLayer);
+            if (labelLayer) {
+                map.removeLayer(labelLayer);
+                labelLayer = null;
+            }
+            const base = BASEMAPS[key];
+            baseLayer = L.tileLayer(base.url, base.o).addTo(map);
+            if (base.labels) labelLayer = L.tileLayer(base.labels, { maxNativeZoom:16, maxZoom:18, zIndex:2 }).addTo(map);
+            try { localStorage.setItem('basemap', key); } catch (error) { console.warn('Le fond choisi ne peut pas être mémorisé.', error); }
+            document.querySelectorAll('.base-card').forEach(card => card.classList.toggle('active', card.dataset.base === key));
+        }
+
+        function buildBaseList() {
+            const grid = document.getElementById('base-grid');
+            grid.innerHTML = '';
+            Object.entries(BASEMAPS).forEach(([key, base]) => {
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = 'base-card';
+                card.dataset.base = key;
+                let savedBase = 'dark';
+                try { savedBase = localStorage.getItem('basemap') || 'dark'; } catch (error) { console.warn('Le fond choisi ne peut pas être mémorisé.', error); }
+                if (!BASEMAPS[savedBase]) savedBase = 'dark';
+                if (key === savedBase) card.classList.add('active');
+                card.innerHTML = `<div class="base-thumb" style="background:${esc(base.sw)}"></div><div class="base-name"><span>${esc(base.label)}</span><small>${esc(base.sub)}</small></div>`;
+                card.addEventListener('click', () => setBase(key));
+                grid.appendChild(card);
+            });
+        }
+
+        async function loadData() {
             try {
                 const response = await fetch(DATASET_URL);
                 if (!response.ok) throw new Error('Erreur de chargement des données');
-                rawFestivals = await response.json();
-
-                processFestivalsData();
-                populateGenreDropdown();
-                renderMarkers();
-                renderFestivalList(processedFestivals);
-
-                document.getElementById('stat-count').innerText = processedFestivals.length;
-            } catch (err) {
-                console.error("Erreur lors de l'initialisation du dataset:", err);
+                const raw = await response.json();
+                process(raw);
+                populateGenres();
+                buildBaseList();
+                render(all);
+                document.getElementById('stat-count').textContent = all.length;
+            } catch (error) {
+                console.error(error);
+                document.getElementById('festival-list').innerHTML = '<div style="padding:16px;text-align:center;font-size:12px;color:#94a3b8;">Impossible de charger les festivals</div>';
             }
         }
 
-        // Process raw festival JSON objects
-        function processFestivalsData() {
-            let genreSet = new Set();
-
-            processedFestivals = rawFestivals.map((item, idx) => {
-                // Extract coordinates (fallback check)
-                const lat = parseFloat(item.Lat || item.latitude || item.lat || 0);
-                const lon = parseFloat(item.Lon || item.longitude || item.lon || item.lng || 0);
-
-                // Parse genres text
-                const genresRaw = item.genres_texte_brut || item.genre || 'Cinéma';
-                const genres = genresRaw
-                    .split(',')
-                    .map(g => g.trim())
-                    .filter(g => g.length > 0);
-
-                // Collect genres for global stats
-                genres.forEach(g => {
-                    genreSet.add(g);
-                    genreStats[g] = (genreStats[g] || 0) + 1;
-                });
-
-                // Unique deterministic festival color based on index & name string
-                const colorHex = NEON_PALETTE[stringHash(item.nom_du_festival || item.nom || ('fest_' + idx)) % NEON_PALETTE.length];
-
-                return {
-                    id: idx,
-                    name: item.nom_du_festival || item.nom || 'Festival Sans Nom',
-                    commune: item.commune_principale || item.commune || item.ville || 'Commune non spécifiée',
-                    departement: item.departement || item.dep || '',
-                    region: item.region || item.reg || 'France',
-                    mois: item.mois_habituel_de_deroulement || item.mois || 'Non précisé',
-                    website: item.site_web || item.url || null,
-                    description: item.texte_presentation || item.description || null,
-                    lat: lat,
-                    lon: lon,
-                    genres: genres.length > 0 ? genres : ['Cinéma'],
-                    primaryGenre: genres[0] || 'Cinéma',
-                    uniqueColor: colorHex,
-                    raw: item
-                };
-            }).filter(f => !isNaN(f.lat) && !isNaN(f.lon) && f.lat !== 0 && f.lon !== 0);
-
-            // Assign unique colors to genres dynamically
-            Array.from(genreSet).sort().forEach((genre, idx) => {
-                genreColorMap[genre] = NEON_PALETTE[idx % NEON_PALETTE.length];
-            });
-        }
-
-        // Generate deterministic hash from string
         function stringHash(str) {
             let hash = 0;
-            for (let i = 0; i < str.length; i++) {
-                hash = str.charCodeAt(i) + ((hash << 5) - hash);
-            }
+            for (let i = 0; i < str.length; i++) hash = str.charCodeAt(i) + ((hash << 5) - hash);
             return Math.abs(hash);
         }
 
-        // Calculate Haversine distance between 2 GPS points (in km)
-        function getHaversineDistance(lat1, lon1, lat2, lon2) {
-            const R = 6371; // Radius of Earth in km
-            const dLat = (lat2 - lat1) * Math.PI / 180;
-            const dLon = (lon2 - lon1) * Math.PI / 180;
-            const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
-                      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-                      Math.sin(dLon/2) * Math.sin(dLon/2);
-            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-            return R * c;
-        }
-
-        // 3. Render Leaflet Markers
-        function renderMarkers(filteredList = null) {
-            clusterGroup.clearLayers();
-            clearNetworkLines();
-
-            const listToRender = filteredList || processedFestivals;
-
-            listToRender.forEach(fest => {
-                // Marker SVG icon with unique festival neon color
-                const iconHtml = `
-                    <div class="relative group" style="transform: translate(-50%, -50%);">
-                        <div class="w-4 h-4 rounded-full border-2 border-white shadow-[0_0_10px_${fest.uniqueColor}]" style="background-color: ${fest.uniqueColor};"></div>
-                    </div>
-                `;
-
-                const customIcon = L.divIcon({
-                    html: iconHtml,
-                    className: 'fest-marker-icon',
-                    iconSize: [16, 16],
-                    iconAnchor: [8, 8]
-                });
-
-                const marker = L.marker([fest.lat, fest.lon], { icon: customIcon });
-                marker.festivalData = fest;
-
-                // Mouse Events
-                marker.on('mouseover', (e) => handleMarkerHover(fest, e));
-                marker.on('mouseout', handleMarkerOut);
-                marker.on('click', (e) => {
-                    L.DomEvent.stopPropagation(e);
-                    selectFestival(fest);
-                });
-
-                clusterGroup.addLayer(marker);
-            });
-
-            document.getElementById('visible-list-count').innerText = listToRender.length;
-        }
-
-        // 4. Network Lines Drawing Engine
-        function drawNetworkLines(targetFestival, genreToHighlight) {
-            clearNetworkLines();
-
-            if (!targetFestival || !genreToHighlight) return;
-
-            // Find all other festivals sharing this genre
-            let matchingFestivals = processedFestivals.filter(f => 
-                f.id !== targetFestival.id && f.genres.includes(genreToHighlight)
-            );
-
-            // Sort by geographical distance to target festival
-            matchingFestivals.sort((a, b) => {
-                const distA = getHaversineDistance(targetFestival.lat, targetFestival.lon, a.lat, a.lon);
-                const distB = getHaversineDistance(targetFestival.lat, targetFestival.lon, b.lat, b.lon);
-                return distA - distB;
-            });
-
-            // Limit by user-selected max connections
-            if (maxConnections < 999) {
-                matchingFestivals = matchingFestivals.slice(0, maxConnections);
-            }
-
-            const genreColor = genreColorMap[genreToHighlight] || '#00f3ff';
-
-            // Draw glowing network lines
-            matchingFestivals.forEach(otherFest => {
-                const polyline = L.polyline(
-                    [[targetFestival.lat, targetFestival.lon], [otherFest.lat, otherFest.lon]],
-                    {
-                        color: genreColor,
-                        weight: 2,
-                        opacity: 0.75,
-                        dashArray: '6, 6',
-                        renderer: canvasRenderer
-                    }
-                ).addTo(map);
-
-                networkPolylines.push(polyline);
-            });
-
-            // Update network info counters in details panel
-            document.getElementById('active-genre-name').innerText = genreToHighlight;
-            document.getElementById('active-genre-name').style.color = genreColor;
-            document.getElementById('active-genre-count').innerText = matchingFestivals.length;
-        }
-
-        function clearNetworkLines() {
-            networkPolylines.forEach(line => map.removeLayer(line));
-            networkPolylines = [];
-        }
-
-        // 5. Hover & Selection Interactions
-        function handleMarkerHover(festival, event) {
-            hoveredFestival = festival;
-
-            // Show Floating Tooltip
-            const tooltip = document.getElementById('hover-tooltip');
-            document.getElementById('tooltip-title').innerText = festival.name;
-            document.getElementById('tooltip-commune').innerText = `${festival.commune} (${festival.departement})`;
-            document.getElementById('tooltip-genre').innerText = `Genre: ${festival.primaryGenre}`;
-
-            tooltip.style.left = `${event.originalEvent.clientX + 15}px`;
-            tooltip.style.top = `${event.originalEvent.clientY + 15}px`;
-            tooltip.classList.remove('opacity-0');
-
-            // Draw network lines if no festival is locked by click
-            if (!selectedFestival) {
-                activeNetworkGenre = festival.primaryGenre;
-                drawNetworkLines(festival, festival.primaryGenre);
-            }
-        }
-
-        function handleMarkerOut() {
-            hoveredFestival = null;
-            const tooltip = document.getElementById('hover-tooltip');
-            tooltip.classList.add('opacity-0');
-
-            // Clear network lines if no festival is locked by click
-            if (!selectedFestival) {
-                clearNetworkLines();
-                document.getElementById('active-genre-name').innerText = '---';
-                document.getElementById('active-genre-count').innerText = '0';
-            }
-        }
-
-        // Lock festival selection on click
-        function selectFestival(festival, activeGenreOverride = null) {
-            selectedFestival = festival;
-            activeNetworkGenre = activeGenreOverride || festival.primaryGenre;
-
-            // Update Right Sidebar Panel UI
-            document.getElementById('detail-title').innerText = festival.name;
-            document.getElementById('detail-commune').innerText = `${festival.commune} ${festival.departement ? '(' + festival.departement + ')' : ''}`;
-            document.getElementById('detail-region').innerText = festival.region;
-            document.getElementById('detail-mois').innerText = festival.mois;
-            document.getElementById('detail-color-dot').style.backgroundColor = festival.uniqueColor;
-            document.getElementById('detail-color-dot').style.boxShadow = `0 0 10px ${festival.uniqueColor}`;
-
-            // Website link
-            const webContainer = document.getElementById('website-container');
-            if (festival.website && festival.website.trim() !== '') {
-                let url = festival.website.trim();
-                if (!url.startsWith('http')) url = 'https://' + url;
-                document.getElementById('detail-website').href = url;
-                webContainer.classList.remove('hidden');
-            } else {
-                webContainer.classList.add('hidden');
-            }
-
-            // Description
-            const descContainer = document.getElementById('description-container');
-            if (festival.description && festival.description.trim() !== '') {
-                document.getElementById('detail-description').innerText = festival.description;
-                descContainer.classList.remove('hidden');
-            } else {
-                descContainer.classList.add('hidden');
-            }
-
-            // Render interactive genre badges for this festival
-            const genresContainer = document.getElementById('detail-genres-container');
-            genresContainer.innerHTML = '';
-            festival.genres.forEach(genre => {
-                const isSelected = (genre === activeNetworkGenre);
-                const badgeColor = genreColorMap[genre] || '#00f3ff';
-                const badge = document.createElement('button');
-                badge.className = `px-2.5 py-1 rounded-full text-xs font-display font-medium transition flex items-center space-x-1.5 ${
-                    isSelected 
-                        ? 'bg-cyan-400 text-slate-950 font-bold shadow-[0_0_10px_rgba(0,243,255,0.6)]' 
-                        : 'bg-slate-900 border border-slate-700 text-slate-300 hover:border-cyan-400'
-                }`;
-                badge.innerHTML = `
-                    <span class="w-2 h-2 rounded-full" style="background-color:${badgeColor}"></span>
-                    <span>${genre}</span>
-                `;
-
-                badge.onclick = () => {
-                    selectFestival(festival, genre);
+        function process(raw) {
+            const genreSet = new Set();
+            all = raw.map((item, idx) => {
+                const lat = parseFloat(item.Lat || item.latitude || item.lat || 0);
+                const lon = parseFloat(item.Lon || item.longitude || item.lon || item.lng || 0);
+                const genres = String(item.genres_texte_brut || item.genre || 'Cinema')
+                    .split(',').map(g => g.trim()).filter(Boolean);
+                genres.forEach(g => { genreSet.add(g); genreStats[g] = (genreStats[g] || 0) + 1; });
+                const name = item.nom_du_festival || item.nom || 'Festival Sans Nom';
+                return {
+                    id:idx,
+                    name,
+                    commune:item.commune_principale || item.commune || item.ville || 'Commune non specifiee',
+                    dep:item.departement || item.dep || '',
+                    region:item.region || item.reg || 'France',
+                    mois:item.mois_habituel_de_deroulement || item.mois || 'Non precise',
+                    web:item.site_web || item.url || null,
+                    desc:item.texte_presentation || item.description || null,
+                    lat, lon,
+                    genres:genres.length ? genres : ['Cinema'],
+                    primary:genres[0] || 'Cinema',
+                    color:NEON_PALETTE[stringHash(name) % NEON_PALETTE.length]
                 };
-
-                genresContainer.appendChild(badge);
-            });
-
-            // Open Right Sidebar Panel
-            const rightPanel = document.getElementById('right-panel');
-            rightPanel.classList.remove('translate-x-[120%]');
-
-            // Draw network lines for locked selection
-            drawNetworkLines(festival, activeNetworkGenre);
-
-            // Center map smoothly on festival location
-            map.flyTo([festival.lat, festival.lon], Math.max(map.getZoom(), 9), {
-                duration: 1.2
-            });
+            }).filter(f => Number.isFinite(f.lat) && Number.isFinite(f.lon) && f.lat !== 0 && f.lon !== 0);
+            [...genreSet].sort().forEach((genre, idx) => genreColorMap[genre] = NEON_PALETTE[idx % NEON_PALETTE.length]);
         }
 
-        function unlockSelection() {
-            selectedFestival = null;
-            activeNetworkGenre = null;
-            clearNetworkLines();
-            document.getElementById('right-panel').classList.add('translate-x-[120%]');
-            document.getElementById('active-genre-name').innerText = '---';
-            document.getElementById('active-genre-count').innerText = '0';
+        function dist(lat1, lon1, lat2, lon2) {
+            const dLat = (lat2-lat1)*Math.PI/180;
+            const dLon = (lon2-lon1)*Math.PI/180;
+            const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+            const c = 2*Math.asin(Math.sqrt(a));
+            return 6371*c;
         }
 
-        // 6. UI Helpers & Event Listeners
-        function populateGenreDropdown() {
+        function populateGenres() {
             const select = document.getElementById('genre-select');
-            const sortedGenres = Object.keys(genreStats).sort();
-
-            sortedGenres.forEach(genre => {
-                const opt = document.createElement('option');
-                opt.value = genre;
-                opt.innerText = `${genre} (${genreStats[genre]})`;
-                select.appendChild(opt);
+            Object.keys(genreStats).sort().forEach(genre => {
+                const option = document.createElement('option');
+                option.value = genre;
+                option.textContent = `${genre} (${genreStats[genre]})`;
+                select.appendChild(option);
             });
         }
 
-        function filterData() {
-            const searchQuery = document.getElementById('search-input').value.toLowerCase().trim();
-            const selectedGenre = document.getElementById('genre-select').value;
-
-            const filtered = processedFestivals.filter(f => {
-                const matchesSearch = !searchQuery || 
-                    f.name.toLowerCase().includes(searchQuery) ||
-                    f.commune.toLowerCase().includes(searchQuery) ||
-                    f.region.toLowerCase().includes(searchQuery) ||
-                    f.departement.toLowerCase().includes(searchQuery);
-
-                const matchesGenre = !selectedGenre || f.genres.includes(selectedGenre);
-
-                return matchesSearch && matchesGenre;
+        function render(list) {
+            clusters.clearLayers();
+            clearLines();
+            list.forEach(fest => {
+                const icon = L.divIcon({
+                    html:`<div class="fm" style="--c:${fest.color}"></div>`,
+                    className:'fest-marker-icon',
+                    iconSize:[16,16],
+                    iconAnchor:[8,8]
+                });
+                const marker = L.marker([fest.lat, fest.lon], { icon });
+                marker.festivalData = fest;
+                marker.bindTooltip(`<strong>${esc(fest.name)}</strong><br>${esc(fest.commune)}<br><em>${esc(fest.primary)}</em>`, { direction:'top', offset:[0,-10], opacity:.96 });
+                marker.on('mouseover', () => {
+                    hovered = fest;
+                    if (!selected) { activeGenre = fest.primary; drawLines(fest, fest.primary); }
+                });
+                marker.on('mouseout', () => {
+                    hovered = null;
+                    if (!selected) clearLines();
+                });
+                marker.on('click', event => {
+                    L.DomEvent.stopPropagation(event);
+                    select(fest);
+                });
+                clusters.addLayer(marker);
             });
 
-            renderMarkers(filtered);
-            renderFestivalList(filtered);
-        }
-
-        function renderFestivalList(list) {
             const container = document.getElementById('festival-list');
             container.innerHTML = '';
-
-            if (list.length === 0) {
-                container.innerHTML = `<div class="p-4 text-center text-xs text-slate-500">Aucun festival trouvé</div>`;
-                return;
+            document.getElementById('visible-list-count').textContent = `${list.length} resultat${list.length > 1 ? 's' : ''}`;
+            if (!list.length) {
+                container.innerHTML = '<div style="padding:16px;text-align:center;font-size:12px;color:#94a3b8;">Aucun festival trouve</div>';
+            } else {
+                list.slice(0,100).forEach(fest => {
+                    const item = document.createElement('div');
+                    item.className = 'festival-item';
+                    item.innerHTML = `<div><div class="festival-name">${esc(fest.name)}</div><div class="festival-meta">${esc(fest.commune)} • ${esc(fest.primary)}</div></div><span class="festival-dot" style="background:${fest.color}"></span>`;
+                    item.addEventListener('click', () => select(fest));
+                    container.appendChild(item);
+                });
             }
+        }
 
-            list.slice(0, 100).forEach(fest => {
-                const item = document.createElement('div');
-                item.className = 'p-2 rounded-lg hover:bg-slate-800/60 cursor-pointer transition flex items-center justify-between group';
-                item.innerHTML = `
-                    <div class="overflow-hidden pr-2">
-                        <div class="text-xs font-medium text-slate-200 group-hover:text-cyan-300 truncate">${fest.name}</div>
-                        <div class="text-[10px] text-slate-400 truncate">${fest.commune} • ${fest.primaryGenre}</div>
-                    </div>
-                    <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${fest.uniqueColor}"></span>
-                `;
-
-                item.onclick = () => selectFestival(fest);
-                container.appendChild(item);
+        function drawLines(target, genre) {
+            clearLines();
+            if (!target || !genre) return;
+            let matches = all.filter(f => f.id !== target.id && f.genres.includes(genre));
+            matches.sort((a,b) => dist(target.lat,target.lon,a.lat,a.lon)-dist(target.lat,target.lon,b.lat,b.lon));
+            if (maxConnections < 999) matches = matches.slice(0,maxConnections);
+            const color = genreColorMap[genre] || '#00f3ff';
+            matches.forEach(other => {
+                const line = L.polyline([[target.lat,target.lon],[other.lat,other.lon]], { color, weight:2, opacity:.75, dashArray:'6,6', renderer:canvasRenderer }).addTo(map);
+                networkLines.push(line);
             });
+            document.getElementById('linked-count').textContent = `${matches.length} lie${matches.length > 1 ? 's' : ''}`;
+        }
+
+        function clearLines() {
+            networkLines.forEach(line => map.removeLayer(line));
+            networkLines = [];
+        }
+
+        function select(fest, genreOverride = null) {
+            closeDrawer();
+            selected = fest;
+            activeGenre = genreOverride || fest.primary;
+            document.getElementById('right-panel').classList.add('open');
+            document.getElementById('detail-title').textContent = fest.name;
+            document.getElementById('detail-commune').innerHTML = `<i class="fa-solid fa-location-dot" style="margin-right:5px;"></i>${esc(fest.commune)}${fest.dep ? ' (' + esc(fest.dep) + ')' : ''}`;
+
+            document.getElementById('detail-chips').innerHTML =
+                `<span class="chip"><i class="fa-solid fa-earth-europe"></i>${esc(fest.region)}</span>` +
+                `<span class="chip"><i class="fa-solid fa-calendar-days"></i>${esc(fest.mois)}</span>`;
+
+            const web = safeWebUrl(fest.web);
+            const websiteContainer = document.getElementById('website-container');
+            if (web) {
+                document.getElementById('detail-website').href = web;
+                websiteContainer.classList.remove('hidden');
+            } else websiteContainer.classList.add('hidden');
+
+            if (fest.desc) {
+                document.getElementById('detail-description').textContent = fest.desc;
+                document.getElementById('description-container').classList.remove('hidden');
+            } else document.getElementById('description-container').classList.add('hidden');
+
+            const genreContainer = document.getElementById('detail-genres-container');
+            genreContainer.innerHTML = '';
+            fest.genres.forEach(genre => {
+                const badge = document.createElement('button');
+                badge.className = genre === activeGenre ? 'chip on' : '';
+                badge.innerHTML = `<span style="width:7px;height:7px;border-radius:50%;background:${genreColorMap[genre] || '#00f3ff'}"></span>${esc(genre)}`;
+                badge.addEventListener('click', () => select(fest, genre));
+                genreContainer.appendChild(badge);
+            });
+            drawLines(fest, activeGenre);
+            map.flyTo([fest.lat, fest.lon], Math.max(map.getZoom(),9), { duration:1.2 });
+        }
+
+        function safeWebUrl(value) {
+            if (!value) return null;
+            const trimmed = String(value).trim();
+            if (!trimmed) return null;
+            let url = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+            try { return new URL(url).protocol === 'http:' || new URL(url).protocol === 'https:' ? url : null; } catch { return null; }
+        }
+
+        function unlock() {
+            selected = null;
+            activeGenre = null;
+            clearLines();
+            document.getElementById('right-panel').classList.remove('open');
+            document.getElementById('linked-count').textContent = '0 lie';
+        }
+
+        function applyFilters() {
+            const query = document.getElementById('search-input').value.toLowerCase().trim();
+            const genre = document.getElementById('genre-select').value;
+            const filtered = all.filter(f => {
+                const matchesSearch = !query || [f.name,f.commune,f.region,f.dep].some(value => String(value).toLowerCase().includes(query));
+                return matchesSearch && (!genre || f.genres.includes(genre));
+            });
+            document.getElementById('filter-dot').classList.toggle('hidden', !genre);
+            document.getElementById('clear-search').classList.toggle('hidden', !query);
+            render(filtered);
+        }
+
+        function openPanel(name) {
+            const drawer = document.getElementById('drawer');
+            const samePanel = drawer.classList.contains('open') && document.querySelector('.tool-btn.active')?.dataset.panel === name;
+            if (selected) unlock();
+            document.querySelectorAll('.tool-btn').forEach(btn => btn.classList.toggle('active', !samePanel && btn.dataset.panel === name));
+            document.querySelectorAll('.drawer-pane').forEach(pane => pane.classList.remove('open'));
+            document.getElementById('drawer').classList.toggle('open', !samePanel);
+            if (!samePanel) {
+                document.getElementById(`pane-${name}`).classList.add('open');
+                document.getElementById('drawer-title').textContent = name === 'filters' ? 'Filtres' : name === 'list' ? 'Liste des festivals' : 'Fond de carte';
+            }
+        }
+
+        function closeDrawer() {
+            document.getElementById('drawer').classList.remove('open');
+            document.querySelectorAll('.tool-btn').forEach(btn => btn.classList.remove('active'));
         }
 
         function updateZoomIndicator() {
             const zoom = map.getZoom();
-            const textEl = document.getElementById('zoom-level-text');
-            if (zoom <= 6) textEl.innerText = 'Vue Nationale';
-            else if (zoom <= 8) textEl.innerText = 'Échelle Régionale';
-            else if (zoom <= 11) textEl.innerText = 'Échelle Départementale';
-            else textEl.innerText = 'Échelle Locale / Communes';
+            let text = 'Vue Nationale';
+            if (zoom > 6 && zoom <= 8) text = 'Echelle Regionale';
+            else if (zoom > 8 && zoom <= 11) text = 'Echelle Departementale';
+            else if (zoom > 11) text = 'Echelle Locale';
+            document.getElementById('zoom-level-text').textContent = text;
         }
 
-        function setupEventListeners() {
-            // Search Input & Clear
-            const searchInput = document.getElementById('search-input');
-            const clearBtn = document.getElementById('clear-search');
-
-            searchInput.addEventListener('input', () => {
-                if (searchInput.value.length > 0) clearBtn.classList.remove('hidden');
-                else clearBtn.classList.add('hidden');
-                filterData();
+        function bind() {
+            document.querySelectorAll('.tool-btn').forEach(btn => btn.addEventListener('click', () => openPanel(btn.dataset.panel)));
+            document.getElementById('drawer-close').addEventListener('click', closeDrawer);
+            document.getElementById('search-input').addEventListener('input', applyFilters);
+            document.getElementById('clear-search').addEventListener('click', () => {
+                document.getElementById('search-input').value = '';
+                applyFilters();
+                document.getElementById('search-input').focus();
             });
-
-            clearBtn.addEventListener('click', () => {
-                searchInput.value = '';
-                clearBtn.classList.add('hidden');
-                filterData();
-            });
-
-            // Genre Dropdown Filter
-            document.getElementById('genre-select').addEventListener('change', filterData);
-
-            // Connection Limit Buttons
-            document.querySelectorAll('.limit-btn').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    document.querySelectorAll('.limit-btn').forEach(b => {
-                        b.classList.remove('active', 'bg-cyan-950', 'border-cyan-400', 'text-cyan-300', 'font-bold');
-                        b.classList.add('bg-slate-900', 'border-slate-700', 'text-slate-300');
-                    });
-                    e.target.classList.add('active', 'bg-cyan-950', 'border-cyan-400', 'text-cyan-300', 'font-bold');
-                    maxConnections = parseInt(e.target.getAttribute('data-limit'));
-                    
-                    document.getElementById('connection-limit-val').innerText = maxConnections === 999 ? 'Toutes' : `${maxConnections} proches`;
-
-                    // Re-draw current network lines
-                    if (selectedFestival && activeNetworkGenre) {
-                        drawNetworkLines(selectedFestival, activeNetworkGenre);
-                    } else if (hoveredFestival && activeNetworkGenre) {
-                        drawNetworkLines(hoveredFestival, activeNetworkGenre);
-                    }
+            document.getElementById('genre-select').addEventListener('change', applyFilters);
+            document.querySelectorAll('#limit-seg button').forEach(button => {
+                button.addEventListener('click', () => {
+                    document.querySelectorAll('#limit-seg button').forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    maxConnections = parseInt(button.dataset.limit,10);
+                    if (selected && activeGenre) drawLines(selected, activeGenre);
                 });
             });
-
-            // Close & Unlock Buttons
-            document.getElementById('close-panel-btn').addEventListener('click', unlockSelection);
-            document.getElementById('unlock-btn').addEventListener('click', unlockSelection);
-
-            // Click outside map to unlock selection
-            map.on('click', () => {
-                if (selectedFestival) unlockSelection();
+            document.getElementById('reset-btn').addEventListener('click', () => {
+                document.getElementById('search-input').value = '';
+                document.getElementById('genre-select').value = '';
+                applyFilters();
+            });
+            document.getElementById('close-panel-btn').addEventListener('click', unlock);
+            document.addEventListener('keydown', event => {
+                if (event.key === 'Escape') { unlock(); closeDrawer(); }
             });
         }
+
+        window.onload = () => {
+            initMap();
+            loadData();
+            bind();
+        };
     </script>
 </body>
 </html>
